@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Tournament Mode · Hermes field guide</title>
+  <style>
+    :root {
+      --bg: #151917;
+      --surface: #1d2320;
+      --surface-strong: #202824;
+      --surface-soft: #191e1b;
+      --text: #e7eae4;
+      --muted: #97a096;
+      --muted-2: #707971;
+      --border: #333b36;
+      --border-soft: #29312c;
+      --teal: #43b899;
+      --teal-soft: rgba(67, 184, 153, 0.11);
+      --amber: #d1a950;
+      --amber-soft: rgba(209, 169, 80, 0.12);
+      --danger: #d27a67;
+      --radius: 8px;
+      --sans: "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, sans-serif;
+      --mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, code { font: inherit; }
+
+    .skip-link {
+      position: fixed;
+      left: 16px;
+      top: 12px;
+      z-index: 10;
+      padding: 8px 12px;
+      border-radius: 5px;
+      background: var(--text);
+      color: var(--bg);
+      transform: translateY(-160%);
+      transition: transform 140ms ease;
+    }
+
+    .skip-link:focus { transform: translateY(0); }
+
+    .sheet {
+      width: min(1040px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 48px 0 60px;
+    }
+
+    .meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 20px;
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 650;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .version { color: var(--muted-2); }
+
+    h1 {
+      max-width: 920px;
+      margin: 0;
+      color: var(--text);
+      font-size: clamp(2.15rem, 5vw, 3.5rem);
+      font-weight: 620;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      text-wrap: balance;
+    }
+
+    .lede {
+      max-width: 760px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 1.02rem;
+      line-height: 1.65;
+    }
+
+    .command-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 28px;
+      padding: 12px 13px 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+
+    .command-bar code {
+      overflow-wrap: anywhere;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.92rem;
+    }
+
+    .prompt-name { color: var(--teal); font-weight: 700; }
+
+    .copy-button {
+      flex: 0 0 auto;
+      min-width: 86px;
+      padding: 8px 12px;
+      border: 1px solid #446158;
+      border-radius: 5px;
+      background: var(--surface-strong);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 130ms ease, background 130ms ease, color 130ms ease;
+    }
+
+    .copy-button:hover { border-color: var(--teal); background: var(--teal-soft); }
+    .copy-button[data-state="copied"] { border-color: var(--teal); color: var(--teal); }
+
+    :focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 3px;
+    }
+
+    section { margin-top: 42px; }
+
+    h2 {
+      margin: 0 0 17px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 650;
+      letter-spacing: 0.14em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    h3 {
+      margin: 0;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 620;
+    }
+
+    .flow-panel {
+      margin-top: 36px;
+      padding: 30px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-soft);
+    }
+
+    .node {
+      position: relative;
+      padding: 17px 16px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      text-align: center;
+    }
+
+    .node-title {
+      display: block;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 620;
+      line-height: 1.35;
+    }
+
+    .node-note {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted-2);
+      font-size: 0.72rem;
+      line-height: 1.4;
+    }
+
+    .gate {
+      border-color: rgba(67, 184, 153, 0.65);
+      background: var(--teal-soft);
+    }
+
+    .gate .node-title { color: var(--teal); }
+
+    .prelude,
+    .revision-strip {
+      display: grid;
+      grid-template-columns: 1fr 38px 1fr;
+      align-items: center;
+      gap: 10px;
+      width: min(620px, 100%);
+      margin: 0 auto 22px;
+    }
+
+    .flow-grid {
+      display: grid;
+      grid-template-columns: minmax(190px, 1.35fr) 30px minmax(100px, 0.72fr) 30px minmax(120px, 0.84fr) 30px minmax(130px, 0.9fr);
+      align-items: center;
+      gap: 9px;
+    }
+
+    .contestants { display: grid; gap: 10px; }
+
+    .contestant {
+      border-color: rgba(67, 184, 153, 0.65);
+      background: var(--teal-soft);
+      text-align: left;
+    }
+
+    .contestant .node-title {
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .shuffle .node-title {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .judge { border-color: #4b5650; }
+
+    .champion {
+      border-color: rgba(209, 169, 80, 0.72);
+      background: var(--amber-soft);
+    }
+
+    .champion .node-title { color: var(--amber); }
+
+    .connector {
+      position: relative;
+      height: 1px;
+      background: var(--muted-2);
+      opacity: 0.9;
+    }
+
+    .connector::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-top: 1px solid var(--muted-2);
+      border-right: 1px solid var(--muted-2);
+      transform: translateY(-50%) rotate(45deg);
+    }
+
+    .flow-caption {
+      margin: 20px 0;
+      color: var(--muted-2);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-align: center;
+    }
+
+    .revision-strip { margin-bottom: 0; }
+
+    .moves {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border-soft);
+      border-left: 1px solid var(--border-soft);
+    }
+
+    .move {
+      min-height: 150px;
+      padding: 20px;
+      border-right: 1px solid var(--border-soft);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .move-number {
+      display: block;
+      margin-bottom: 16px;
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+    }
+
+    .move p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .rules {
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .rules li {
+      display: grid;
+      grid-template-columns: 16px 1fr;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--muted);
+    }
+
+    .rules li::before {
+      content: "›";
+      color: var(--teal);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    .rules strong { color: var(--text); font-weight: 620; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+    }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+
+    th, td {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: top;
+    }
+
+    tr:last-child th, tr:last-child td { border-bottom: 0; }
+
+    th {
+      width: 180px;
+      color: var(--muted-2);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 650;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    td { color: var(--muted); }
+    td code { color: var(--text); font-family: var(--mono); font-size: 0.86rem; }
+
+    .failure-note {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-left: 2px solid var(--danger);
+      background: rgba(210, 122, 103, 0.06);
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .field-card {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      padding: 24px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+
+    .field-card p { margin: 8px 0 0; color: var(--muted); }
+
+    .checklist { margin: 0; padding: 0; list-style: none; }
+
+    .checklist li {
+      position: relative;
+      padding: 7px 0 7px 22px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .checklist li::before {
+      content: "□";
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+      font-family: var(--mono);
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+      color: var(--muted-2);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+    }
+
+    @media (max-width: 900px) {
+      .flow-grid {
+        grid-template-columns: 1fr;
+        justify-items: stretch;
+      }
+
+      .connector {
+        width: 1px;
+        height: 28px;
+        margin: 0 auto;
+      }
+
+      .connector::after {
+        right: auto;
+        top: auto;
+        bottom: -1px;
+        left: 50%;
+        transform: translateX(-50%) rotate(135deg);
+      }
+
+      .prelude, .revision-strip { grid-template-columns: 1fr; width: 100%; }
+      .moves { grid-template-columns: repeat(2, 1fr); }
+      .field-card { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .sheet { width: min(100% - 28px, 1040px); padding-top: 30px; }
+      .meta-line { align-items: flex-start; font-size: 0.64rem; }
+      h1 { font-size: 2rem; }
+      .lede { font-size: 0.94rem; }
+
+      .command-bar {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .copy-button { width: 100%; }
+      .flow-panel { padding: 18px; }
+      .moves { grid-template-columns: 1fr; }
+      .move { min-height: auto; }
+      th { width: 118px; }
+      th, td { padding: 11px 12px; }
+      footer { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main class="sheet" id="main">
+    <header>
+      <div class="meta-line">
+        <span>Hermes skill · field guide</span>
+        <span class="version">v0.1.0</span>
+      </div>
+      <h1>/tournament-mode — choose the model, then choose the winner</h1>
+      <p class="lede">One confirmed model runs three independent contestants, a fresh anonymous judge, and one focused champion revision. Configuration stays visible and the real workspace stays clean until verification.</p>
+      <div class="command-bar" aria-label="Tournament Mode invocation">
+        <code><span class="prompt-name">/tournament-mode</span> &lt;your idea, concept, or task&gt;</code>
+        <button class="copy-button" type="button" data-copy-command aria-describedby="copy-status">Copy</button>
+      </div>
+      <span id="copy-status" role="status" aria-live="polite" hidden></span>
+    </header>
+
+    <section class="flow-panel" aria-labelledby="flow-title">
+      <h2 id="flow-title">Tournament flow</h2>
+      <div class="prelude">
+        <div class="node gate">
+          <span class="node-title">Model gate</span>
+          <span class="node-note">ask every run · active model only</span>
+        </div>
+        <span class="connector" aria-hidden="true"></span>
+        <div class="node">
+          <span class="node-title">Task contract</span>
+          <span class="node-note">prompt · constraints · rubric /100</span>
+        </div>
+      </div>
+
+      <div class="flow-grid">
+        <div class="contestants" aria-label="Three isolated contestants">
+          <div class="node contestant">
+            <span class="node-title">Contestant 01</span>
+            <span class="node-note">fresh context · adaptive lens</span>
+          </div>
+          <div class="node contestant">
+            <span class="node-title">Contestant 02</span>
+            <span class="node-note">fresh context · adaptive lens</span>
+          </div>
+          <div class="node contestant">
+            <span class="node-title">Contestant 03</span>
+            <span class="node-note">fresh context · adaptive lens</span>
+          </div>
+        </div>
+        <span class="connector" aria-hidden="true"></span>
+        <div class="node shuffle">
+          <span class="node-title">Shuffle</span>
+          <span class="node-note">anonymous A / B / C</span>
+        </div>
+        <span class="connector" aria-hidden="true"></span>
+        <div class="node judge">
+          <span class="node-title">Blind judge</span>
+          <span class="node-note">scores the frozen rubric</span>
+        </div>
+        <span class="connector" aria-hidden="true"></span>
+        <div class="node champion">
+          <span class="node-title">Champion</span>
+          <span class="node-note">one evidence-based winner</span>
+        </div>
+      </div>
+
+      <p class="flow-caption">same confirmed model · same contract · private lenses · no production clues</p>
+
+      <div class="revision-strip">
+        <div class="node champion">
+          <span class="node-title">Fresh champion revision</span>
+          <span class="node-note">winner + verdict + useful runner-up elements</span>
+        </div>
+        <span class="connector" aria-hidden="true"></span>
+        <div class="node">
+          <span class="node-title">Verified final</span>
+          <span class="node-note">controller checks · only champion promoted</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="moves-title">
+      <h2 id="moves-title">The seven stages</h2>
+      <div class="moves">
+        <article class="move">
+          <span class="move-number">01 · MODEL</span>
+          <h3>Ask before dispatch</h3>
+          <p>Confirm the active configured model. A different choice returns a visible /model command and launches nothing.</p>
+        </article>
+        <article class="move">
+          <span class="move-number">02 · CONTRACT</span>
+          <h3>Freeze the target</h3>
+          <p>Lock the outcome, audience, inputs, constraints, permissions, deliverable, and weighted rubric.</p>
+        </article>
+        <article class="move">
+          <span class="move-number">03 · LENSES</span>
+          <h3>Create useful divergence</h3>
+          <p>Keep the contract identical while varying a private task-specific working emphasis.</p>
+        </article>
+        <article class="move">
+          <span class="move-number">04 · HEAT</span>
+          <h3>Run fresh contestants</h3>
+          <p>Use delegate_task contexts and separate temporary write areas. Run concurrently or in isolated waves.</p>
+        </article>
+        <article class="move">
+          <span class="move-number">05 · SHUFFLE</span>
+          <h3>Remove production clues</h3>
+          <p>Randomize completed entries into Candidate A, B, and C without names, lenses, timing, or transcripts.</p>
+        </article>
+        <article class="move">
+          <span class="move-number">06 · JUDGE</span>
+          <h3>Score against evidence</h3>
+          <p>A fresh child applies the frozen rubric, chooses one winner, and identifies reusable runner-up value.</p>
+        </article>
+        <article class="move">
+          <span class="move-number">07 · FINISH</span>
+          <h3>Revise, verify, promote</h3>
+          <p>A fresh revision child improves the winner. The controller rejects regressions and promotes only verified work.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="rules-title">
+      <h2 id="rules-title">Integrity rules</h2>
+      <ul class="rules">
+        <li><span><strong>Model choice is visible.</strong> The skill asks every run and never edits shared model configuration.</span></li>
+        <li><span><strong>No mixed heat.</strong> A differing delegation override blocks the tournament until the user aligns it.</span></li>
+        <li><span><strong>Same frozen contract.</strong> Only each contestant's private adaptive lens differs.</span></li>
+        <li><span><strong>Real blindness.</strong> The judge sees anonymous entries, the contract, and equal checks—nothing else.</span></li>
+        <li><span><strong>No shared writes.</strong> Contestants use opaque temporary directories; the real destination stays untouched.</span></li>
+        <li><span><strong>Fresh revision.</strong> Hermes starts a new child with the winner and verdict instead of pretending to continue an old child.</span></li>
+        <li><span><strong>No imitation.</strong> Missing clarify or delegation support stops the workflow.</span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="quick-title">
+      <h2 id="quick-title">Quick reference</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th scope="row">Invoke</th><td><code>/tournament-mode &lt;task&gt;</code></td></tr>
+            <tr><th scope="row">Model gate</th><td>Choose the active configured model or switch visibly with <code>/model provider:model</code> and rerun.</td></tr>
+            <tr><th scope="row">Required tools</th><td><code>clarify</code> and <code>delegate_task</code>; task tools remain minimal.</td></tr>
+            <tr><th scope="row">Agent use</th><td>Three contestants + one judge + one fresh champion revision; retries add calls.</td></tr>
+            <tr><th scope="row">Text mode</th><td>Each child returns the complete deliverable, concise checks, and limitations.</td></tr>
+            <tr><th scope="row">Artifact mode</th><td>Each contestant writes only to one opaque temporary directory.</td></tr>
+            <tr><th scope="row">Concurrency</th><td>Batch three when capacity permits; otherwise use three fresh single-child waves.</td></tr>
+            <tr><th scope="row">Final report</th><td>Champion, anonymous scores, judge confidence, revision notes, checks, and limitations.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="failure-note"><strong>Failure policy:</strong> retry an infrastructure-failed contestant or judge once. Never judge fewer than three complete entries, and never let the controller replace the blind judge.</p>
+    </section>
+
+    <section aria-labelledby="field-title">
+      <h2 id="field-title">Field test</h2>
+      <div class="field-card">
+        <div>
+          <h3>Start with the worksheet prompt</h3>
+          <p>Record the Hermes version, profile, active model, model choice, delegation override, scores, errors, and whether the champion revision genuinely improved the result.</p>
+        </div>
+        <ul class="checklist" aria-label="Field test checklist">
+          <li>Model question appeared first</li>
+          <li>No child launched before confirmation</li>
+          <li>Three contestants completed</li>
+          <li>Entries were anonymous to the judge</li>
+          <li>Scores totaled 100 per candidate</li>
+          <li>A fresh champion revision ran</li>
+          <li>The real workspace stayed unchanged</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <span>Tournament Mode for Hermes · v0.1.0</span>
+      <span>Install folder: $HERMES_HOME/skills/tournament-mode/</span>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      const button = document.querySelector('[data-copy-command]');
+      const status = document.querySelector('#copy-status');
+      const command = '/tournament-mode <your idea, concept, or task>';
+
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+
+        const input = document.createElement('textarea');
+        input.value = text;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        const copied = document.execCommand('copy');
+        input.remove();
+        if (!copied) throw new Error('Copy unavailable');
+      }
+
+      button.addEventListener('click', async () => {
+        try {
+          await copyText(command);
+          button.textContent = 'Copied';
+          button.dataset.state = 'copied';
+          status.hidden = false;
+          status.textContent = 'Invocation copied to clipboard.';
+        } catch {
+          button.textContent = 'Select text';
+          status.hidden = false;
+          status.textContent = 'Automatic copy is unavailable. Select the command text manually.';
+        }
+
+        window.setTimeout(() => {
+          button.textContent = 'Copy';
+          button.dataset.state = '';
+        }, 1800);
+      });
+    })();
+  </script>
+</body>
+</html>
